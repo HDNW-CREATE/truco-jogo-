@@ -1,0 +1,17 @@
+# Servidor do jogo (API + Socket.IO) no Render. A Vercel só hospeda o site (cliente),
+# porque não mantém conexões WebSocket abertas. Crie com: Render > New > Blueprint > este repositório.
+services:
+  - type: web
+    name: truco-servidor
+    runtime: node
+    plan: free
+    buildCommand: npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile && pnpm build && pnpm --filter @truco/server exec prisma generate
+    startCommand: pnpm --filter @truco/server exec prisma db push --skip-generate && pnpm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:./truco.db
+      - key: JWT_SECRET
+        generateValue: true
